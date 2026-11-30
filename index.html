@@ -238,7 +238,7 @@ async function spin(){
  const mode=p.bonus?'free':'regular',scoreBefore=p.score,before={board:p.board.map(c=>c.slice()),wilds:p.wilds.slice()},stickyBefore=p.bonus?p.sticky:0;
  trackPlay('astro_spin',{play_mode:mode});const result=advance(p);save();say('The heavens turn…');$('frame').classList.add('busy');
  try{
-  if(!reduced()&&typeof requestAnimationFrame==='function')await animateReels(before,result,stickyBefore);
+  if(!reduced()&&typeof requestAnimationFrame==='function'){await animateReels(before,result,stickyBefore);if(!document.hidden)await delay(result.wilds.some(Boolean)?650:250)}
   lastWins=result.wins;render();update();showWins();$('frame').classList.remove('busy');
   let message=result.points?result.points.toLocaleString()+' star points · '+result.wins.length+' winning '+(result.wins.length===1?'line':'lines')+'.':'The heavens are quiet.';
   if(result.triggered){message+=' Lunar Ascension: six free spins.';trackPlay('astro_lunar_bonus');chime('bonus')}
@@ -249,6 +249,7 @@ async function spin(){
   if(result.points)await countPoints(scoreBefore,p.score);
   if(result.triggered){await celestialScene('Lunar Ascension','Six free spins · collect moons to unlock Solar Seals.')}
   else if(result.unlocked&&p.bonus){$('ladder').children[p.sticky]?.classList.add('fresh');await celestialScene(result.unlocked===1?'Solar Seal Unlocked':'Solar Seals Unlocked',result.unlocked+' new lasting 2× wild '+(result.unlocked===1?'reel':'reels')+' · active on the next free spin.',true)}
+  if(!result.triggered&&!result.unlocked&&result.wins.some(w=>w.n===6))await celestialScene('Grand Conjunction','Six aligned signs · '+result.points.toLocaleString()+' star points.',true);
   if(result.inBonus&&!p.bonus)await celestialScene('Ascension Complete','The lunar cycle has ended. '+p.score.toLocaleString()+' total session star points.');
  }catch(err){console.error('Celestial animation:',err)}
  finally{stopWhir();busy=false;$('frame').classList.remove('busy');$('celestialScene').classList.remove('open');$('celestialScene').hidden=true;lastWins=result.wins;render();update();showWins();trackPlay('astro_spin_complete',{play_mode:mode,points:result.points});save()}
