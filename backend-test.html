@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zodiac Ascendant · Connection Test</title>
+<style>body{margin:0;background:#101426;color:#f4e5ca;font:15px/1.5 system-ui,sans-serif}main{max-width:480px;margin:30px auto;padding:20px}h1{font:30px Georgia,serif}label{display:block;margin-top:12px}input,button{box-sizing:border-box;font:inherit;padding:12px;border:1px solid #9b87bb;border-radius:7px;background:#1b2038;color:inherit}input{width:100%}button{margin:6px 2px;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191d32;padding:12px;border-radius:8px}a{color:#d4c1f9}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main><h1>✦ Celestial connection</h1><p>Test the new points-only backend without modifying the existing game.</p>
+<form id="auth"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="8" required></label><label>Nickname (new profile)<input id="nick" maxlength="24" autocomplete="nickname"></label><button type="submit">Sign in</button><button id="signup" type="button">Create account</button></form>
+<button id="test" disabled>Test database</button><button id="logout" disabled>Sign out</button>
+<pre id="status" role="status">Connecting…</pre><a href="./">Return to the game</a></main>
+<script>
+const $=id=>document.getElementById(id);
+const db=window.supabase?.createClient('https://irclavqkavqrgzmamyne.supabase.co','sb_publishable_MFmK36OSye8I8oh6E7Q_Sw_Spv3dBbl');
+function report(t){$('status').textContent=t}
+function buttons(session){$('test').disabled=!session;$('logout').disabled=!session}
+async function run(fn){try{await fn()}catch(e){report(e.message||String(e))}}
+async function check(){
+ const {data,error}=await db.rpc('zodiac_get_state',{p_nickname:$('nick').value.trim()||null});
+ if(error)throw error;
+ report('Database connection successful!\nPlayer: '+data.nickname+'\nRegular spins: '+data.state.credits+'\nStar points: '+data.state.score);
+}
+if(!db)report('Supabase library could not load.');
+else{
+ db.auth.onAuthStateChange((_event,session)=>{buttons(session)});
+ run(async()=>{const {data,error}=await db.auth.getSession();if(error)throw error;buttons(data.session);report(data.session?'Signed in. Press Test database.':'Ready. Sign in or create an account.')});
+ $('auth').onsubmit=e=>{e.preventDefault();run(async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;await check()})};
+ $('signup').onclick=()=>{if(!$('auth').reportValidity())return;run(async()=>{const {data,error}=await db.auth.signUp({email:$('email').value,password:$('password').value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session)await check();else report('Check your email to confirm the account, then return here and sign in.')})};
+ $('test').onclick=()=>run(check);
+ $('logout').onclick=()=>run(async()=>{const {error}=await db.auth.signOut();if(error)throw error;buttons(null);report('Signed out.')});
+}
+</script></body></html>
