@@ -135,11 +135,31 @@ body:has(.frame.bonus){background:radial-gradient(ellipse at 25% 12%,#6c558caa,t
 .lunar-grand .scene-particle{animation-duration:2.25s;font-size:calc(var(--sz)*1.3)}
 .lunar-grand .scene-subtitle{font-size:15px;color:#f3e7ff}
 @media(prefers-reduced-motion:reduce){#stormLayer{display:none}.moon-mark.arrived,.lunar-grand .scene-emblem,.lunar-grand .scene-emblem:before{animation:none!important}}
+
+/* Astral trails and illustrated constellation reveals. */
+#astralCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
+#constellationStage{position:absolute;inset:var(--edge);z-index:10;pointer-events:none;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:radial-gradient(ellipse at center,#111730ee 0%,#0c1126d9 45%,#0b102683 76%,transparent);opacity:0;transition:opacity .2s}
+#constellationStage.open{opacity:1}
+.constellation-art{width:100%;height:100%;position:absolute;inset:0;filter:drop-shadow(0 0 5px var(--const-color,#d9c8ff))}
+.constellation-art .const-link{fill:none;stroke:var(--const-color);stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:const-connect .6s var(--lag) ease-out forwards}
+@keyframes const-connect{to{stroke-dashoffset:0}}
+.constellation-art .const-star{transform-box:fill-box;transform-origin:center;fill:#fff5df;animation:const-star-pop .62s var(--lag) cubic-bezier(.18,.9,.35,1) both}
+@keyframes const-star-pop{0%{opacity:0;transform:scale(.15)}45%{opacity:1;transform:scale(1.6)}100%{opacity:1;transform:scale(1)}}
+.constellation-art .const-halo{fill:none;stroke:var(--const-color);stroke-width:.75;transform-box:fill-box;transform-origin:center;animation:const-halo .85s var(--lag) ease-out both}
+@keyframes const-halo{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(3.6)}}
+.constellation-art .const-dust{fill:#d7e3ff;opacity:.45}
+.constellation-label{position:absolute;top:7%;left:0;right:0;text-align:center;color:#fff1ca;text-shadow:0 0 12px var(--const-color),0 2px 5px #000;animation:const-label .65s ease-out both}
+.constellation-label small{display:block;font:9px system-ui,sans-serif;letter-spacing:.24em;color:#d5c6ff}
+.constellation-label b{display:block;font:clamp(25px,7vw,44px) Georgia,serif;letter-spacing:.1em}
+.constellation-points{position:absolute;bottom:7%;left:0;right:0;text-align:center;color:#fff0c4;font:clamp(15px,4vw,25px) Georgia,serif;letter-spacing:.05em;animation:const-label .7s .15s both;text-shadow:0 0 12px #e6bd72}
+@keyframes const-label{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+.line-overlay .pay-star{fill:#fff4c7;stroke:#ffdb86;stroke-width:.75;filter:drop-shadow(0 0 4px #f6c86b);transform-box:fill-box;transform-origin:center;animation:const-star-pop .55s var(--lag) both}
+@media(prefers-reduced-motion:reduce){#astralCanvas,#constellationStage{display:none!important}}
 </style></head><body>
 <main><header><span>✧ CELESTIAL ARCADE</span><div class="tools"><button class="small" id="profileButton">Profile</button><button class="small" id="sound" title="Toggle sound" aria-pressed="false">♫ Off</button><button class="small" id="haptic" title="Toggle vibration" aria-label="Vibration off" aria-pressed="false" hidden>◉</button></div></header>
 <section class="hero"><div class="crest">☽ ✧ ☉</div><h1>ZODIAC<span>ASCENDANT</span></h1><p class="tag">THE TWELVE SIGNS · SOLAR & LUNAR</p></section>
 <div class="readout"><span id="mode">CELESTIAL REELS</span><span>6 REELS · 14 LINES</span></div>
-<div class="frame" id="frame"><div class="reels" id="reels" aria-label="Six reels with four symbols each"></div><svg class="line-overlay" id="lines" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"></svg><div id="stormLayer" aria-hidden="true"></div></div><div class="lunar-census" aria-label="Moon-bearing reels in the last spin"><span>MOON SCATTERS</span><span id="moonMarks"></span><strong id="moonTally">0 / 6 reels</strong></div>
+<div class="frame" id="frame"><div class="reels" id="reels" aria-label="Six reels with four symbols each"></div><svg class="line-overlay" id="lines" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"></svg><div id="stormLayer" aria-hidden="true"></div><div id="constellationStage" hidden aria-hidden="true"></div></div><div class="lunar-census" aria-label="Moon-bearing reels in the last spin"><span>MOON SCATTERS</span><span id="moonMarks"></span><strong id="moonTally">0 / 6 reels</strong></div>
 <section class="progress" id="progress" hidden><div class="progresshead"><b>Lunar Ascension</b><span id="moonBank">0 / 3 moons</span></div><div class="ladder" id="ladder"></div><small>Collect moons on different reels to unlock lasting Solar Wilds during this bonus.</small></section>
 <div class="message" id="message" role="status">The twelve signs await.</div><div class="winlist" id="winlist" hidden></div>
 <div class="stats"><div class="stat"><small>REGULAR SPINS</small><b id="credits">20</b></div><div class="stat"><small>STAR POINTS</small><b id="score">0</b></div><div class="stat"><small>LAST ALIGNMENT</small><b id="last">0</b></div></div>
@@ -147,7 +167,7 @@ body:has(.frame.bonus){background:radial-gradient(ellipse at 25% 12%,#6c558caa,t
 <div class="legend"><span style="--c:#ed977b">♈ Fire</span><span style="--c:#9dc88e">♉ Earth</span><span style="--c:#e1ce92">♊ Air</span><span style="--c:#8bb9e6">♋ Water</span><span style="--c:#efcf87">☉ Wild</span><span style="--c:#d9c9ff">☽ Scatter</span></div>
 <details><summary>Celestial rules &amp; payouts</summary><p>All twelve signs pay equally. Three or more matching signs along one of the 14 fixed lines, starting on the leftmost reel, score points. Tap a symbol for its astrological meaning. Tap a winning line to trace it.</p><div class="paygrid"><div>3 signs<b>10</b></div><div>4 signs<b>30</b></div><div>5 signs<b>80</b></div><div>6 signs<b>200</b></div></div><p><b>Solar Wild:</b> the Sun expands to cover its entire reel (reels 2–6), substitutes for any sign and adds a 2×, 3×, 5× or 10× multiplier to matching lines. Combined multipliers cap at 16× per line. The first reel never contains a wild.</p><p><b>Lunar Ascension:</b> Moons on three different visible reels award six free spins. The Moon chance is 6.5% per symbol position before Solar Wild expansion. During the bonus, every three collected Moon-bearing reels unlock one lasting 2× Solar Wild, from reel 2 toward reel 6. It activates on the next free spin and expires at the end of the bonus. No extra spins are awarded inside the bonus.</p><p>20 regular spins per session. No wagering, purchases, redemption or prizes. Points have no monetary value.</p></details>
 <p class="foot">✧ PLAY FOR POINTS ONLY ✧</p></main>
-<div id="celestialScene" class="celestial-scene" hidden aria-hidden="true"><div id="sceneParticles"></div><div class="scene-panel"><div class="scene-orbit"></div><div class="scene-emblem" id="sceneEmblem"></div><div class="scene-title" id="sceneTitle"></div><div class="scene-subtitle" id="sceneSubtitle"></div></div></div><dialog id="info"><div id="infoEmblem" aria-hidden="true"></div><h2 id="infoTitle"></h2><div id="infoFacts" class="facts"></div><p id="infoMeaning"></p><p id="infoChallenge"></p><p id="infoGame"></p><button class="spin" id="infoClose">RETURN TO THE STARS</button></dialog>
+<canvas id="astralCanvas" aria-hidden="true"></canvas><div id="celestialScene" class="celestial-scene" hidden aria-hidden="true"><div id="sceneParticles"></div><div class="scene-panel"><div class="scene-orbit"></div><div class="scene-emblem" id="sceneEmblem"></div><div class="scene-title" id="sceneTitle"></div><div class="scene-subtitle" id="sceneSubtitle"></div></div></div><dialog id="info"><div id="infoEmblem" aria-hidden="true"></div><h2 id="infoTitle"></h2><div id="infoFacts" class="facts"></div><p id="infoMeaning"></p><p id="infoChallenge"></p><p id="infoGame"></p><button class="spin" id="infoClose">RETURN TO THE STARS</button></dialog>
 <dialog id="profiles"><h2>Celestial ledger</h2><p>Choose a nickname to save progress on this browser. No login or email required.</p><p id="profileStats"></p><div id="profileList"></div><form id="profileForm"><label for="profileName">New nickname</label><input id="profileName" maxlength="24" required autocomplete="off"><button class="spin" type="submit">CREATE PROFILE</button></form><p id="profileError" role="status"></p><button id="profileClose" class="small">Return to game</button></dialog><script>
 const COLS=6,ROWS=4,SUN=12,MOON=13;
 const signs=[['♈','Aries','Fire',0],['♉','Taurus','Earth',1],['♊','Gemini','Air',2],['♋','Cancer','Water',3],['♌','Leo','Fire',4],['♍','Virgo','Earth',2],['♎','Libra','Air',1],['♏','Scorpio','Water',0],['♐','Sagittarius','Fire',5],['♑','Capricorn','Earth',6],['♒','Aquarius','Air',6],['♓','Pisces','Water',5]];
@@ -170,7 +190,7 @@ function clean(x){const d=blank();if(!x||typeof x!=='object')return d;const vali
 const signInfo=[["Mar 21 – Apr 19","Cardinal","The Ram","Initiative, courage, independence","Aries begins the zodiac with the impulse to act. In astrological symbolism, it favors directness, pioneering energy and the willingness to take a risk.","Impatience, impulsiveness or acting before considering others."],["Apr 20 – May 20","Fixed","The Bull","Stability, sensuality, persistence","Taurus is associated with tangible resources, beauty, comfort and patient cultivation. It seeks to establish something lasting.","Resistance to change, possessiveness or excessive attachment to comfort."],["May 21 – Jun 20","Mutable","The Twins","Curiosity, communication, adaptability","Gemini represents the exchange of ideas, exploration of multiple perspectives and the lively pursuit of information.","Scattered attention, restlessness or inconsistency."],["Jun 21 – Jul 22","Cardinal","The Crab","Care, memory, emotional security","Cancer symbolizes home, belonging, emotional sensitivity and protective instincts. Its associations emphasize nurturing and the cycles of feeling.","Defensiveness, clinging to the past or retreating into a protective shell."],["Jul 23 – Aug 22","Fixed","The Lion","Creativity, generosity, confidence","Leo represents self-expression, vitality, warmth and the desire to shine. Its solar symbolism emphasizes the creative center of identity.","Pride, a hunger for recognition or difficulty sharing the spotlight."],["Aug 23 – Sep 22","Mutable","The Maiden","Discernment, service, refinement","Virgo symbolizes analysis, practical improvement and attention to detail. It seeks to bring useful order to the everyday world.","Perfectionism, excessive criticism or becoming lost in details."],["Sep 23 – Oct 22","Cardinal","The Scales","Balance, diplomacy, partnership","Libra represents reciprocity, aesthetics and the negotiation of relationships. Its symbolism centers on weighing competing needs and finding harmony.","Indecision, people-pleasing or avoiding necessary conflict."],["Oct 23 – Nov 21","Fixed","The Scorpion","Intensity, loyalty, transformation","Scorpio symbolizes depth, intimacy, endurance and the exploration of what lies beneath appearances. Its traditional Mars rulership emphasizes resolve.","Suspicion, secrecy or becoming overly invested in control."],["Nov 22 – Dec 21","Mutable","The Archer","Exploration, optimism, philosophy","Sagittarius represents expansion through travel, learning, belief and the search for meaning. The archer aims beyond familiar horizons.","Overconfidence, restlessness or overlooking practical limitations."],["Dec 22 – Jan 19","Cardinal","The Sea-Goat","Discipline, ambition, responsibility","Capricorn symbolizes structure, time, perseverance and achievement through sustained effort. Its sea-goat imagery joins earthy ambition with a more elusive inner world.","Rigidity, overwork or measuring worth solely through achievement."],["Jan 20 – Feb 18","Fixed","The Water-Bearer","Originality, ideals, independence","Aquarius is an air sign associated with ideas, collective life and unconventional perspectives. Traditional Saturn rulership emphasizes principles and systems.","Detachment, inflexibility about ideals or contrarianism."],["Feb 19 – Mar 20","Mutable","The Fish","Imagination, compassion, receptivity","Pisces symbolizes dreams, empathy and the dissolution of boundaries. Its traditional Jupiter rulership emphasizes generosity and expansive imagination.","Escapism, unclear boundaries or idealizing situations."]];
 
 const $=id=>document.getElementById(id),delay=ms=>new Promise(resolve=>setTimeout(resolve,ms)),reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function trackPlay(name,params={}){try{gtag('event',name,{app_id:'astro-slot',game_version:'zodiac-ascendant-v3',...params,send_to:'G-TXQRHN2YFL'})}catch{}}
+function trackPlay(name,params={}){try{gtag('event',name,{app_id:'astro-slot',game_version:'zodiac-ascendant-v4',...params,send_to:'G-TXQRHN2YFL'})}catch{}}
 const KEY='zodiac-ascendant.profiles.v1',OLD='astro-slot.profiles.v1';let profiles=[],active='guest',p=blank(),busy=false,storageOK=true,lastWins=[],audio=null;
 function readProfiles(){let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');if(!v){const prev=JSON.parse(localStorage.getItem(OLD)||'null');if(prev?.profiles?.length)v={active:prev.active,profiles:prev.profiles.map(x=>({id:x.id,name:x.name,progress:{...blank(),sound:x.progress?.sound===true}}))}}}catch{storageOK=false}if(v&&Array.isArray(v.profiles)){const seen=new Set();profiles=v.profiles.filter(x=>x&&typeof x.id==='string'&&x.id.length<=80&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=24&&!seen.has(x.id)&&seen.add(x.id)).slice(0,50).map(x=>({id:x.id,name:x.name,progress:clean(x.progress)}));active=v.active}if(!profiles.some(x=>x.id==='guest'))profiles.unshift({id:'guest',name:'Guest',progress:blank()});if(!profiles.some(x=>x.id===active))active='guest';p=profiles.find(x=>x.id===active).progress}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({active,profiles}));storageOK=true}catch{storageOK=false} $('saveStatus').textContent=storageOK?'Saved locally':'Local saving unavailable'}
@@ -259,18 +279,85 @@ function moonBurst(c,row){
 }
 function lunarNote(){if(!p.sound||!audio||audio.state!=='running')return;try{const t=audio.currentTime+.01;tone(t,523.25,.3,.025);tone(t+.08,783.99,.32,.025)}catch{}}
 
+
+/* One bounded canvas, with particles originating only from actively moving reels. */
+let astralRaf=0,astralParticles=[],astralSources=new Map(),astralLast=0,astralSpawn=0,astralBox=null;
+const astralCanvas=$('astralCanvas'),astralCtx=astralCanvas.getContext('2d');
+function sizeAstral(){
+ if(!astralCtx)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
+ astralCanvas.width=Math.round(w*dpr);astralCanvas.height=Math.round(h*dpr);astralCtx.setTransform(dpr,0,0,dpr,0,0);astralBox={w,h};
+}
+window.addEventListener('resize',()=>{if(astralRaf)sizeAstral()},{passive:true});
+function astralStar(ctx,x,y,r){
+ ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,k=i%2?r*.22:r;const px=x+Math.cos(a)*k,py=y+Math.sin(a)*k;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py)}ctx.closePath();ctx.fill();
+}
+function addAstral(x,y,kind='trail',color=null){
+ if(!astralCtx||reduced()||document.hidden||astralParticles.length>=240)return;
+ const a=kind==='burst'?Math.random()*Math.PI*2:(Math.random()*.8-.4)+(Math.random()<.5?0:Math.PI);
+ const speed=kind==='burst'?65+Math.random()*160:28+Math.random()*85;
+ astralParticles.push({x,y,vx:Math.cos(a)*speed,vy:kind==='burst'?Math.sin(a)*speed:-35-Math.random()*100,life:0,max:.45+Math.random()*.65,r:1+Math.random()*3.8,angle:Math.random()*Math.PI,color:color||['#fff1c6','#b9baff','#dce9ff','#eac480'][Math.floor(Math.random()*4)]});
+}
+function tickAstral(now){
+ const ctx=astralCtx;if(!ctx)return;
+ if(document.hidden||reduced()){astralParticles=[];astralSources.clear();ctx.clearRect(0,0,astralBox.w,astralBox.h);astralRaf=0;astralLast=0;return}
+ const dt=Math.min(.04,(now-(astralLast||now))/1000);astralLast=now;astralSpawn+=dt;
+ if(astralSpawn>=.045){astralSpawn=0;for(const reel of astralSources.values()){const b=reel.getBoundingClientRect();if(b.width)for(let i=0;i<2;i++)addAstral(b.left+(i? .88:.12)*b.width,b.top+Math.random()*b.height)}}
+ ctx.clearRect(0,0,astralBox.w,astralBox.h);
+ for(const q of astralParticles){q.life+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=22*dt;const alpha=Math.max(0,1-q.life/q.max);if(!alpha)continue;ctx.globalAlpha=alpha*.7;ctx.strokeStyle=q.color;ctx.lineWidth=Math.max(.7,q.r*.42);ctx.beginPath();ctx.moveTo(q.x-q.vx*.075,q.y-q.vy*.075);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.globalAlpha=alpha;ctx.fillStyle=q.color;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.angle+q.life*2);astralStar(ctx,0,0,q.r);ctx.restore()}
+ ctx.globalAlpha=1;astralParticles=astralParticles.filter(q=>q.life<q.max);
+ if(astralParticles.length||astralSources.size)astralRaf=requestAnimationFrame(tickAstral);else{astralRaf=0;astralLast=0;ctx.clearRect(0,0,astralBox.w,astralBox.h)}
+}
+function runAstral(){if(!astralCtx||astralRaf||reduced()||document.hidden)return;sizeAstral();astralLast=0;astralRaf=requestAnimationFrame(tickAstral)}
+function trailReel(c,reel){if(!astralCtx||reduced()||document.hidden)return;astralSources.set(c,reel);runAstral()}
+function landAstral(c,reel,solar=false){astralSources.delete(c);if(!astralCtx||reduced()||document.hidden)return;const b=reel.getBoundingClientRect();for(let i=0;i<(solar?32:14);i++)addAstral(b.left+b.width/2,b.top+b.height*(.18+.64*Math.random()),'burst',solar?'#ffd27d':null);runAstral()}
+function stopAstral(){astralSources.clear()}
+/* Stylized zodiac star charts, rather than precise astronomical coordinate maps. */
+const constellations=[
+ {p:[[18,63],[35,48],[56,39],[72,47],[82,64]],e:[[0,1],[1,2],[2,3],[3,4]]},
+ {p:[[14,28],[31,43],[48,61],[57,48],[74,25],[44,81],[22,73],[63,71]],e:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[2,7]]},
+ {p:[[28,21],[64,16],[33,40],[59,36],[28,59],[61,59],[19,79],[43,78],[51,82],[80,77]],e:[[0,2],[1,3],[2,3],[2,4],[3,5],[4,6],[4,7],[5,8],[5,9]]},
+ {p:[[48,16],[49,41],[50,59],[22,78],[76,79]],e:[[0,1],[1,2],[2,3],[2,4]]},
+ {p:[[65,20],[79,31],[75,48],[59,58],[48,47],[18,58],[30,77],[62,77]],e:[[0,1],[1,2],[2,3],[3,4],[4,0],[4,5],[5,6],[6,7],[7,3]]},
+ {p:[[51,15],[43,35],[56,48],[35,57],[17,42],[62,67],[78,79],[42,83]],e:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[3,7]]},
+ {p:[[49,19],[22,62],[69,51],[47,81]],e:[[0,1],[0,2],[1,3],[2,3],[1,2]]},
+ {p:[[14,28],[28,35],[38,45],[47,57],[54,76],[67,83],[78,73],[82,57],[68,47],[28,15],[17,46]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[1,9],[1,10]]},
+ {p:[[37,21],[60,26],[63,43],[79,55],[62,71],[35,73],[21,47],[37,43]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[7,2],[7,5],[2,4]]},
+ {p:[[14,28],[34,35],[58,44],[79,31],[68,56],[48,71],[28,65]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]]},
+ {p:[[18,38],[36,32],[50,44],[60,29],[72,39],[63,53],[79,66],[58,73],[36,60]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,2],[5,6],[5,7],[2,8]]},
+ {p:[[17,23],[30,16],[42,29],[27,38],[17,23],[42,44],[53,78],[71,58],[83,45],[87,31],[75,26],[70,39],[83,45]],e:[[0,1],[1,2],[2,3],[3,0],[3,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,8]]}
+];
+const SVG_NS='http://www.w3.org/2000/svg';
+function makeSvg(tag,attrs){const el=document.createElementNS(SVG_NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el}
+function starPath(x,y,r){return Array.from({length:8},(_,i)=>{const a=i*Math.PI/4-Math.PI/2,k=i%2?r*.23:r;return (i?'L':'M')+(x+Math.cos(a)*k).toFixed(2)+' '+(y+Math.sin(a)*k).toFixed(2)}).join(' ')+'Z'}
+async function revealConstellations(wins){
+ if(!wins.length||reduced()||document.hidden)return;
+ const groups=new Map();for(const w of wins){const g=groups.get(w.sign)||{sign:w.sign,points:0,lines:0};g.points+=w.points;g.lines++;groups.set(w.sign,g)}
+ const stage=$('constellationStage');
+ for(const g of [...groups.values()].sort((a,b)=>b.points-a.points)){
+  if(document.hidden)break;
+  const chart=constellations[g.sign],svg=makeSvg('svg',{class:'constellation-art',viewBox:'0 0 320 280',preserveAspectRatio:'xMidYMid meet'});const coords=chart.p.map(([x,y])=>[36+x*2.48,49+y*1.8]);stage.style.setProperty('--const-color',colors[signs[g.sign][2]]||'#e7ceaa');
+  for(let i=0;i<32;i++){svg.append(makeSvg('circle',{class:'const-dust',cx:(i*71+17)%320,cy:(i*43+9)%280,r:i%5===0?1.25:.55}))}
+  chart.e.forEach(([a,b],i)=>{const q=coords[a],t=coords[b],el=makeSvg('line',{class:'const-link',x1:q[0],y1:q[1],x2:t[0],y2:t[1],pathLength:1});el.style.setProperty('--lag',(.1+i*.035)+'s');svg.append(el)});
+  coords.forEach(([x,y],i)=>{const lag=(i*.042)+'s',h=makeSvg('circle',{class:'const-halo',cx:x,cy:y,r:6}),st=makeSvg('path',{class:'const-star',d:starPath(x,y,i%3===0?8:5)});h.style.setProperty('--lag',lag);st.style.setProperty('--lag',lag);svg.append(h,st)});
+  const label=document.createElement('div'),sub=document.createElement('small'),title=document.createElement('b'),pts=document.createElement('div');label.className='constellation-label';sub.textContent='CONSTELLATION ALIGNED';title.textContent=signs[g.sign][1].toUpperCase();label.append(sub,title);pts.className='constellation-points';pts.textContent='+'+g.points.toLocaleString()+' STAR POINTS · '+g.lines+' '+(g.lines===1?'LINE':'LINES');
+  stage.replaceChildren(svg,label,pts);stage.hidden=false;void stage.offsetWidth;stage.classList.add('open');
+  const b=stage.getBoundingClientRect();for(let i=0;i<34;i++)addAstral(b.left+b.width/2,b.top+b.height*.5,'burst',colors[signs[g.sign][2]]);runAstral();
+  await delay(1350);stage.classList.remove('open');await delay(200);stage.hidden=true;stage.replaceChildren();
+ }
+}
+
 async function animateReels(before,result,stickyBefore){const reels=$('reels');$('lines').replaceChildren();const nodes=before.board.map((col,c)=>reelNode(col,c,before.wilds[c]));reels.replaceChildren(...nodes);const moonCols=[];paintMoonMarks(moonCols);$('stormLayer').replaceChildren();startWhir();
  try{await Promise.all(nodes.map(async(d,c)=>{
   if(c>0&&c<=stickyBefore&&result.wilds[c]){reels.replaceChild(reelNode(result.board[c],c,result.wilds[c]),d);return}
   const track=d.querySelector('.reel-track');d.classList.remove('wild');d.querySelector('.wildface')?.remove();d.classList.add('moving');
   const steps=12+c*2;const final=result.wilds[c]?[SUN,SUN,SUN,SUN]:result.board[c];const strip=visualStrip(before.board[c],final,steps,c);
   const tiles=strip.map(v=>tileNode(v,false,true));track.replaceChildren(...tiles);
-  await scrollCylinder(track,tiles,4+steps,1200+c*185);
-  const landed=reelNode(final,c,0);landed.classList.add('landed');if(final.includes(MOON))landed.classList.add('moon-arrival');reels.replaceChild(landed,d);chime('stop');touch(7);
+  trailReel(c,d);await scrollCylinder(track,tiles,4+steps,1200+c*185);
+  const landed=reelNode(final,c,0);landed.classList.add('landed');if(final.includes(MOON))landed.classList.add('moon-arrival');reels.replaceChild(landed,d);landAstral(c,landed,!!result.wilds[c]);chime('stop');touch(7);
   if(result.wilds[c]){landed.classList.add('wild');landed.append(wildNode(result.wilds[c],false,true));stormBurst(c);chime('solar')}else if(final.includes(MOON)){moonCols.push(c);paintMoonMarks(moonCols,c);final.forEach((v,row)=>{if(v===MOON)moonBurst(c,row)});lunarNote()}
- }))}finally{stopWhir()}
+ }))}finally{stopAstral();stopWhir()}
 }
-function drawLine(w){const el=document.createElementNS('http://www.w3.org/2000/svg','polyline');el.setAttribute('pathLength','1');el.setAttribute('points',Array.from({length:w.n},(_,c)=>(50+c*100)+','+(50+100*LINES[w.line][c])).join(' '));$('lines').replaceChildren(el)}
+function drawLine(w){const coords=Array.from({length:w.n},(_,c)=>[50+c*100,50+100*LINES[w.line][c]]);const el=makeSvg('polyline',{pathLength:1,points:coords.map(p=>p.join(',')).join(' ')});const nodes=coords.map(([x,y],i)=>{const st=makeSvg('path',{class:'pay-star',d:starPath(x,y,7.5)});st.style.setProperty('--lag',(i*.075)+'s');return st});$('lines').replaceChildren(el,...nodes)}
 function update(){ if(!busy)paintMoonMarks(p.board.flatMap((col,c)=>col.includes(MOON)?[c]:[]));$('credits').textContent=p.credits;$('score').textContent=p.score.toLocaleString();$('last').textContent=p.last.toLocaleString();$('best').textContent=p.bestScore.toLocaleString();$('mode').textContent=p.bonus?'LUNAR ASCENSION · '+p.free+' FREE':'CELESTIAL REELS';$('spin').textContent=p.free?'FREE SPIN ☽':p.credits?'SPIN ✧':'SESSION COMPLETE';$('spin').disabled=busy||(!p.credits&&!p.free);$('reset').disabled=busy;$('profileButton').disabled=busy;$('profileButton').textContent='✧ '+profiles.find(x=>x.id===active).name;$('progress').hidden=!p.bonus;$('frame').classList.toggle('bonus',p.bonus);$('moonBank').textContent=p.sticky===5?'All seals unlocked':p.moonBank+' / 3 moons';$('ladder').replaceChildren(...Array.from({length:6},(_,i)=>{const e=document.createElement('span');e.className='level'+(i<=p.sticky?' on':'');e.textContent=i===0?'☽':'☉';return e}));soundLabel()}
 function showWins(){const el=$('winlist');el.hidden=!lastWins.length;el.replaceChildren(...lastWins.slice().sort((a,b)=>b.points-a.points).map(w=>{const b=document.createElement('button');b.textContent=signs[w.sign][1]+' · '+w.n+' signs · '+w.points.toLocaleString();b.onclick=()=>drawLine(w);return b}));if(lastWins.length)drawLine(lastWins.reduce((a,b)=>a.points>b.points?a:b))}
 
@@ -301,13 +388,13 @@ async function spin(){
   else if(result.points)chime('win');
   if(result.inBonus&&!p.bonus)message+=' Lunar Ascension complete.';
   say(message);
-  if(result.points)await countPoints(scoreBefore,p.score);
+  if(result.points){await countPoints(scoreBefore,p.score);await revealConstellations(result.wins)}
   if(result.triggered){await celestialScene('Lunar Ascension','Six free spins · collect moons to unlock Solar Seals.')}
   else if(result.unlocked&&p.bonus){$('ladder').children[p.sticky]?.classList.add('fresh');await celestialScene(result.unlocked===1?'Solar Seal Unlocked':'Solar Seals Unlocked',result.unlocked+' new lasting 2× wild '+(result.unlocked===1?'reel':'reels')+' · active on the next free spin.',true)}
   if(!result.triggered&&!result.unlocked&&result.wins.some(w=>w.n===6))await celestialScene('Grand Conjunction','Six aligned signs · '+result.points.toLocaleString()+' star points.',true);
   if(result.inBonus&&!p.bonus)await celestialScene('Ascension Complete','The lunar cycle has ended. '+p.score.toLocaleString()+' total session star points.');
  }catch(err){console.error('Celestial animation:',err)}
- finally{stopWhir();busy=false;$('frame').classList.remove('busy');$('celestialScene').classList.remove('open');$('celestialScene').hidden=true;lastWins=result.wins;render();update();showWins();trackPlay('astro_spin_complete',{play_mode:mode,points:result.points});save()}
+ finally{stopAstral();$('constellationStage').hidden=true;$('constellationStage').classList.remove('open');stopWhir();busy=false;$('frame').classList.remove('busy');$('celestialScene').classList.remove('open');$('celestialScene').hidden=true;lastWins=result.wins;render();update();showWins();trackPlay('astro_spin_complete',{play_mode:mode,points:result.points});save()}
 }
 function newSession(){if(busy||!confirm('Start a new session? Current points and remaining spins will reset.'))return;const next=blank();Object.assign(next,{bestScore:p.bestScore,lifetimePoints:p.lifetimePoints,lifetimeSpins:p.lifetimeSpins,sessionCount:p.sessionCount+1,sound:p.sound});profiles.find(x=>x.id===active).progress=next;p=next;lastWins=[];render();update();showWins();save();say('A new zodiac cycle begins.');trackPlay('astro_new_session')}
 function selectProfile(id){if(busy)return;active=id;p=profiles.find(x=>x.id===id).progress;lastWins=[];$('profiles').close();render();update();showWins();save();say('Welcome, '+profiles.find(x=>x.id===id).name+'.')}
